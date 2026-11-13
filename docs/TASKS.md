@@ -78,3 +78,12 @@
 - [x] **T14.2**: 2D 자갈돌 직접 드래그 앤 드롭(`handle2DPointerDown`), 실시간 수직 정렬 레이저 가이드 및 안착 타겟 구현
 - [x] **T14.3**: 2D 정원 바닥 착지(`FALLEN_CHOICE`) 및 꼭대기 안착(`SETTLED`) 시각 피드백 구현
 - [x] **T14.4**: 일일 소원 쿼터 999개 확대 및 백엔드 `DAILY_QUOTA_EXCEEDED` 발생 시 자동 게스트 세션 갱신 적용
+
+
+## M15: v2.4 3D 원탭 스냅 안착 UX 확정 및 2D 레거시 인터랙션 클린업 (완료)
+- [x] **T15.1**: `StoneTowerCanvas` 내 2D 포인터 드래그 핸들러(`handle2DPointerDown`) 및 2D 드래그 스테이지 영역(`drag2DStageArea`) 완전 삭제
+- [x] **T15.2**: `StoneTowerCanvas` 렌더링 모드를 `'3d'` 단일 모드로 고정
+- [x] **T15.3**: 2D 테스트 삭제 및 3D 원탭 안착 명세로 동기화 (`pebble-reroll.test.ts`) (616 / 616 테스트 100% PASS)
+- [x] **T15.4**: `npm run typecheck` 0 에러 및 `npm run build:web` 프로덕션 빌드 성공 검증
+- [x] **T15.5**: Expo Web 프로덕션 Vercel 배포 설정 (`vercel.json`) 및 로컬 사전 검증
+- [x] **T15.6**: AWS Lightsail Docker Compose 배포 설정(`docker-compose.prod.yml`, Dockerfile 5종) 및 배포 가이드 문서(`docs/DEPLOYMENT_GUIDE.md`) 작성 완료

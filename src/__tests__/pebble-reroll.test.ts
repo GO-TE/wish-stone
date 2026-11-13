@@ -571,7 +571,7 @@ test('v2.2 Refinement: Zero floating stones (resolveGrounded3DNodes), right-clic
 });
 
 
-test('v2.3 Refinement: 2D Zen Pebble Cairn default mode, 2D interactive drag-and-drop, and 999 daily quota with auto guest rotation', () => {
+test('v2.4 Refinement: 3D One-Tap Placement & Auto Camera Framing, and 999 daily quota with auto guest rotation', () => {
   const canvasPath = path.join(SRC_DIR, 'presentation/components/StoneTowerCanvas.tsx');
   const placePath = path.join(SRC_DIR, 'app/stack/place.tsx');
   const appContainerPath = path.join(SRC_DIR, 'infrastructure/di/AppContainer.ts');
@@ -580,12 +580,16 @@ test('v2.3 Refinement: 2D Zen Pebble Cairn default mode, 2D interactive drag-and
   const placeSource = fs.readFileSync(placePath, 'utf8');
   const appContainerSource = fs.readFileSync(appContainerPath, 'utf8');
 
-  // 1. 3D mode is supported and defaulted in StoneTowerCanvas
+  // 1. 3D mode is defaulted and 2D interactive drag is eliminated
   assert.ok(canvasSource.includes("renderMode = '3d'"), 'StoneTowerCanvas must support 3D renderMode');
-  assert.ok(canvasSource.includes('handle2DPointerDown'), 'StoneTowerCanvas must support 2D interactive stone drag-and-drop');
-  assert.ok(canvasSource.includes('drag2DStageArea'), 'StoneTowerCanvas must render 2D draggable pebble stage area');
+  assert.ok(!canvasSource.includes('handle2DPointerDown'), 'StoneTowerCanvas must eliminate 2D interactive stone drag');
+  assert.ok(!canvasSource.includes('drag2DStageArea'), 'StoneTowerCanvas must eliminate 2D drag stage area');
 
-  // 2. Shared AppContainer provides 999 daily quota and place.tsx auto-rotates guest token on DAILY_QUOTA_EXCEEDED
+  // 2. place.tsx provides one-tap 3D drop with getAutoPlacementDropPose
+  assert.ok(placeSource.includes('getAutoPlacementDropPose'), 'place.tsx must compute automatic 3D drop pose');
+  assert.ok(placeSource.includes('소원 돌 올리기'), 'place.tsx must feature primary one-tap button');
+
+  // 3. Shared AppContainer provides 999 daily quota and place.tsx auto-rotates guest token on DAILY_QUOTA_EXCEEDED
   assert.ok(appContainerSource.includes('baseQuota: 999'), 'getSharedAppContainer must initialize with baseQuota: 999');
   assert.ok(placeSource.includes('controller.grantRewardQuotaBonus(999)'), 'place.tsx must auto-refill quota if depleted');
 });
