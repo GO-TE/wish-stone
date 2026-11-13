@@ -54,7 +54,7 @@ public class DailyWishQuotaService {
     /**
      * 소원 1건 등록 시 일일 쿼터를 1 차감한다. 남은 쿼터가 없으면 DAILY_QUOTA_EXCEEDED 예외를 던진다.
      */
-    public QuotaState consumeOne(String userId, LocalDate today) {
+    public synchronized QuotaState consumeOne(String userId, LocalDate today) {
         QuotaState current = quotaPort.findOrInit(userId, today, defaultBaseQuota);
         if (!current.canConsume()) {
             throw new IllegalStateException("DAILY_QUOTA_EXCEEDED");
@@ -73,7 +73,7 @@ public class DailyWishQuotaService {
     /**
      * 리워드 광고 시청 또는 인앱 결제 완료 시 당일 보너스 소원 쿼터를 충전한다.
      */
-    public QuotaState grantBonusQuota(String userId, LocalDate today, int bonusAmount) {
+    public synchronized QuotaState grantBonusQuota(String userId, LocalDate today, int bonusAmount) {
         if (bonusAmount <= 0) {
             throw new IllegalArgumentException("INVALID_BONUS_AMOUNT");
         }

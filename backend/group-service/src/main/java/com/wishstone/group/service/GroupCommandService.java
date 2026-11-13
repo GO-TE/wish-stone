@@ -67,7 +67,17 @@ public class GroupCommandService {
         }
 
         String groupId = UUID.randomUUID().toString();
-        String inviteCode = generateInviteCode(8);
+        String inviteCode = null;
+        for (int i = 0; i < 5; i++) {
+            String candidate = generateInviteCode(8);
+            if (persistencePort.findByInviteCode(candidate) == null) {
+                inviteCode = candidate;
+                break;
+            }
+        }
+        if (inviteCode == null) {
+            inviteCode = generateInviteCode(8);
+        }
         GroupRecord created = new GroupRecord(
             groupId,
             rawName.trim(),

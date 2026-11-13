@@ -62,8 +62,6 @@ export default function PlaceStone3DScreen() {
   const [statusMessage, setStatusMessage] = useState(
     '돌을 위로 끌어올려 돌탑 꼭대기에 균형을 맞춰보세요'
   );
-  const [isNearTarget, setIsNearTarget] = useState(false);
-  const [isOffCenter, setIsOffCenter] = useState(false);
 
   const collapseTimerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -101,6 +99,7 @@ export default function PlaceStone3DScreen() {
       { stoneCount: 0, todayCount: 0, fulfilledCount: 0, cheerCount: 0 }
     );
   });
+  const [isTowerLoading, setIsTowerLoading] = useState(true);
 
   // Load real tower from repository
   useEffect(() => {
@@ -113,7 +112,10 @@ export default function PlaceStone3DScreen() {
           setActiveTower(tower);
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        setIsTowerLoading(false);
+      });
   }, [controller]);
 
   const getAutoPlacementDropPose = (lateralOffset = 0): Pose => {
@@ -230,8 +232,6 @@ export default function PlaceStone3DScreen() {
     setRenderedDroppedStone(null);
     setCurrentTrajectory(undefined);
     setFallenPose(null);
-    setIsNearTarget(false);
-    setIsOffCenter(false);
     setStatusMessage('돌을 위로 끌어올려 돌탑 꼭대기에 균형을 맞춰보세요');
   };
 
@@ -359,6 +359,7 @@ export default function PlaceStone3DScreen() {
   };
 
   const isBusy =
+    isTowerLoading ||
     phase === 'BALANCING' ||
     phase === 'COLLAPSING' ||
     phase === 'FALLEN_CHOICE' ||
@@ -407,9 +408,7 @@ export default function PlaceStone3DScreen() {
             safeHaptic('grab');
             setStatusMessage('돌탑 꼭대기에 균형을 맞춰보세요');
           }}
-          onStoneDragMove={(result: DragWorldPositionResult) => {
-            setIsNearTarget(result.isOverDropZone);
-            setIsOffCenter(result.balanceRating !== 'stable');
+          onStoneDragMove={() => {
             setStatusMessage('돌탑 꼭대기에 균형을 맞춰보세요');
           }}
           onStoneDrop={(dropPose) => {
@@ -417,8 +416,6 @@ export default function PlaceStone3DScreen() {
           }}
           onStoneDragCancel={() => {
             setPhase('IDLE');
-            setIsNearTarget(false);
-            setIsOffCenter(false);
             setStatusMessage('소원 돌을 돌탑 꼭대기에 올려보세요');
           }}
           collapsedShake={false}
@@ -543,27 +540,8 @@ const styles = StyleSheet.create({
     color: TossTheme.colors.textTertiary,
     fontWeight: '500',
   },
-  statusPeaceful: {
-    color: '#34C759',
-    fontWeight: '700',
-  },
   statusSuccess: {
     color: TossTheme.colors.primary,
-    fontWeight: '700',
-  },
-  peacefulBox: {
-    backgroundColor: 'rgba(52, 199, 89, 0.12)',
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-    borderRadius: TossTheme.radius.md,
-    borderWidth: 1,
-    borderColor: 'rgba(52, 199, 89, 0.28)',
-    marginBottom: 8,
-  },
-  peacefulAlert: {
-    ...TossTheme.typography.micro,
-    color: '#34C759',
-    textAlign: 'center',
     fontWeight: '700',
   },
   canvasContainer: {
@@ -578,38 +556,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.08)',
     userSelect: 'none' as any,
-  },
-  cameraPresetRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    marginBottom: 8,
-    zIndex: 10,
-  },
-  cameraPresetChip: {
-    paddingVertical: 5,
-    paddingHorizontal: 10,
-    borderRadius: TossTheme.radius.full,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.15)',
-  },
-  cameraPresetChipActive: {
-    backgroundColor: TossTheme.colors.primary,
-    borderColor: TossTheme.colors.primary,
-  },
-  cameraPresetText: {
-    ...TossTheme.typography.micro,
-    color: TossTheme.colors.textSecondary,
-    fontWeight: '600',
-  },
-  cameraPresetTextActive: {
-    color: '#FFFFFF',
-    fontWeight: '700',
-  },
-  floatingRerollContainer: {
-    zIndex: 15,
   },
   floatingRerollButton: {
     backgroundColor: 'rgba(255, 255, 255, 0.08)',
