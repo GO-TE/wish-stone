@@ -18,7 +18,7 @@ services:
       - ./sql/init-databases.sql:/docker-entrypoint-initdb.d/01-init-databases.sql:ro
       - mysql_prod_data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-prootpassword"]
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -p$${MYSQL_ROOT_PASSWORD:-rootpassword}"]
       interval: 5s
       timeout: 3s
       retries: 10

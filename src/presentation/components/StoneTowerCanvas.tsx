@@ -1771,9 +1771,41 @@ export function StoneTowerCanvas({
         </View>
       ) : (
         <View style={styles.towerStage}>
-          <View style={styles.topSparkleContainer}>
-            <Text style={styles.topSparkle}>✨</Text>
-          </View>
+          {/* Headless & Fallback Mode In-Flight Stone Node */}
+          {motion2D.animating && (activeStoneInstance || droppedStone) ? (() => {
+            const stoneToRender = activeStoneInstance || droppedStone!;
+            const activeProfile =
+              SHAPE_BASE_PROFILES[stoneToRender.shape] ?? SHAPE_BASE_PROFILES.round;
+            const activeW = Math.round(activeProfile.baseWidth * 0.95);
+            const activeH = Math.round(activeProfile.baseHeight * 0.95);
+            return (
+              <View
+                style={{
+                  alignItems: 'center',
+                  transform: [
+                    { translateX: motion2D.x },
+                    { translateY: motion2D.y },
+                    { rotate: `${motion2D.rotation}deg` },
+                  ],
+                }}
+              >
+                <View
+                  style={[
+                    styles.stonePebble,
+                    {
+                      width: activeW,
+                      height: activeH,
+                      backgroundColor: stoneToRender.color || '#64748B',
+                    },
+                  ]}
+                />
+              </View>
+            );
+          })() : (
+            <View style={styles.topSparkleContainer}>
+              <Text style={styles.topSparkle}>✨</Text>
+            </View>
+          )}
 
           {/* 안착 성공(SETTLED / BALANCING) 시 꼭대기에 얹힌 새 소원 돌 2D 표시 */}
           {droppedStone && !motion2D.animating && (phase === 'SETTLED' || phase === 'BALANCING') && (() => {
