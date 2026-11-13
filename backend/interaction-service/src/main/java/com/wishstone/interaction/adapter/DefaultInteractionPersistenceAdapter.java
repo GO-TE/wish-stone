@@ -26,6 +26,13 @@ public class DefaultInteractionPersistenceAdapter
     private final ReportJpaRepository reportRepository;
     private final Map<String, WishSummary> wishSummaries = new ConcurrentHashMap<>();
 
+    @org.springframework.beans.factory.annotation.Value("${services.wish-tower.url:http://localhost:8082}")
+    private String wishTowerUrl = "http://localhost:8082";
+    private final java.net.http.HttpClient httpClient = java.net.http.HttpClient.newBuilder()
+        .connectTimeout(java.time.Duration.ofSeconds(2))
+        .build();
+    private final com.fasterxml.jackson.databind.ObjectMapper objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
+
     @Autowired
     public DefaultInteractionPersistenceAdapter(
         CheerJpaRepository cheerRepository,
@@ -42,7 +49,34 @@ public class DefaultInteractionPersistenceAdapter
     @Override
     @Transactional(readOnly = true)
     public WishSummary fetchWishSummary(String wishId) {
-        return wishId != null ? wishSummaries.get(wishId) : null;
+        if (wishId == null) {
+            return null;
+        }
+        WishSummary cached = wishSummaries.get(wishId);
+        if (cached != null) {
+            return cached;
+        }
+        try {
+            java.net.http.HttpRequest req = java.net.http.HttpRequest.newBuilder()
+                .uri(java.net.URI.create(wishTowerUrl + "/internal/wishes/" + wishId + "/summary"))
+                .GET()
+                .timeout(java.time.Duration.ofSeconds(3))
+                .build();
+            java.net.http.HttpResponse<String> res = httpClient.send(req, java.net.http.HttpResponse.BodyHandlers.ofString());
+            if (res.statusCode() == 200) {
+                com.fasterxml.jackson.databind.JsonNode node = objectMapper.readTree(res.body());
+                WishSummary summary = new WishSummary(
+                    node.path("wishId").asText(),
+                    node.path("authorId").asText(),
+                    node.path("currentCheerCount").asInt()
+                );
+                wishSummaries.put(wishId, summary);
+                return summary;
+            }
+        } catch (Exception ignored) {
+            // fallback to null
+        }
+        return null;
     }
 
     @Override
