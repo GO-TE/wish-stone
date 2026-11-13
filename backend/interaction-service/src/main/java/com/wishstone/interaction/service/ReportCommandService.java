@@ -77,14 +77,18 @@ public class ReportCommandService {
         int cumulativeCount = persistencePort.saveReportAndCount(wishId, reporterUserId, reason.trim());
         boolean blindTriggered = cumulativeCount >= autoHideThreshold;
 
-        if (cumulativeCount == autoHideThreshold) {
-            WishReportThresholdReachedEvent event = new WishReportThresholdReachedEvent(
-                UUID.randomUUID().toString(),
-                wishId,
-                cumulativeCount,
-                Instant.now()
-            );
-            kafkaTemplate.send(TOPIC_WISH_REPORT_EVENTS, wishId, event);
+        if (cumulativeCount == autoHideThreshold && kafkaTemplate != null) {
+            try {
+                WishReportThresholdReachedEvent event = new WishReportThresholdReachedEvent(
+                    UUID.randomUUID().toString(),
+                    wishId,
+                    cumulativeCount,
+                    Instant.now()
+                );
+                kafkaTemplate.send(TOPIC_WISH_REPORT_EVENTS, wishId, event);
+            } catch (Exception ignored) {
+                // Non-blocking fallback when Kafka broker is offline in local dev
+            }
         }
 
         return new ReportResult(wishId, cumulativeCount, blindTriggered);

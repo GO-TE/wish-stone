@@ -16,6 +16,9 @@ spring:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
     listener:
       auto-startup: ${KAFKA_LISTENER_AUTO_STARTUP:false}
+    producer:
+      properties:
+        max.block.ms: 1000
 
 wishstone:
   cheer:

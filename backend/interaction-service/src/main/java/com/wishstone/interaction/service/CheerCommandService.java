@@ -85,13 +85,19 @@ public class CheerCommandService {
         int prevLevel = calcCheerLevel(summary.currentCheerCount(), thresholds);
         int nextLevel = calcCheerLevel(summary.currentCheerCount() + 1, thresholds);
 
-        WishCheeredEvent event = new WishCheeredEvent(
-            UUID.randomUUID().toString(),
-            wishId,
-            userId,
-            Instant.now()
-        );
-        kafkaTemplate.send(WishStoneEvents.TOPIC_INTERACTION_EVENTS, wishId, event);
+        if (kafkaTemplate != null) {
+            try {
+                WishCheeredEvent event = new WishCheeredEvent(
+                    UUID.randomUUID().toString(),
+                    wishId,
+                    userId,
+                    Instant.now()
+                );
+                kafkaTemplate.send(WishStoneEvents.TOPIC_INTERACTION_EVENTS, wishId, event);
+            } catch (Exception ignored) {
+                // Non-blocking fallback when Kafka broker is offline in local dev
+            }
+        }
 
         return new CheerResult(nextLevel, nextLevel > prevLevel);
     }
