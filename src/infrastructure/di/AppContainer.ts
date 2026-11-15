@@ -47,7 +47,11 @@ export interface AppContainerConfig {
  * 洹쇨굅: ?꾪궎?띿쿂 ?ㅺ퀎.md 1쨌2?? D-011, D-013
  */
 export function createAppContainer(config: AppContainerConfig = {}) {
-  const baseUrl = config.baseUrl ?? 'http://localhost:8080';
+  const baseUrl =
+    config.baseUrl ??
+    (typeof process !== 'undefined' && process.env?.EXPO_PUBLIC_API_URL
+      ? process.env.EXPO_PUBLIC_API_URL
+      : 'http://localhost:8080');
   const rawFetch = config.fetchImpl ?? globalThis.fetch;
   const fetchFn: FetchLike = (input, init) => (rawFetch as unknown as FetchLike).call(globalThis, input, init);
   const capabilities =
