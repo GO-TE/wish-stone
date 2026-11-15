@@ -1,5 +1,6 @@
 {
   "buildCommand": "npm run build:web",
+  "installCommand": "npm install --legacy-peer-deps",
   "outputDirectory": "dist",
   "framework": null,
   "rewrites": [
